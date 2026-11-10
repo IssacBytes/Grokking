@@ -55,6 +55,13 @@ delta_T_test  = T_test(alpha)  - T_test(1)
 delta_D       = delta_T_test - delta_T_train
 ```
 
-Report every seed's threshold steps and delay, the number reaching both thresholds, and the median paired change for available pairs. Compare those changes with the baseline delay range, `max(D at alpha=1) - min(D at alpha=1)`, when all three baseline delays are observed. The range is a descriptive measure of seed spread. Show the norm trajectories alongside the threshold results; a shift in `T_test` accompanied by an equal shift in `T_train` leaves delay unchanged.
+For each alpha, report every seed's threshold steps, delay and final accuracies, with two separate counts:
 
-A consistent reduction at alpha=0.5 and increase at alpha=2 or 4, beyond the baseline spread, would support an initial-norm effect in this transformer. Similar delays accompanied by converging norm trajectories would support the hypothesis that early learning and decay erase much of the initialization-scale effect. A null result at three seeds would also be compatible with Prince's account under strong decay. A longer delay alone would not uniquely establish Nanda's cleanup mechanism, since both explanations can predict it.
+- `n_complete`: runs at that alpha reaching both thresholds. The mean delay uses these runs only; it is unavailable when `n_complete=0`.
+- `n_paired`: seeds reaching both thresholds at both that alpha and alpha=1. The median paired delay change uses this intersection only and is reported alongside `n_paired`; it is unavailable when `n_paired=0`.
+
+Unreached thresholds remain missing, with each affected run listed separately. They are not replaced by 40,000 in delay calculations. Each paired threshold change uses only seeds with that threshold observed in both conditions, with its own pair count. [Topic card, pp. 2-3](https://github.com/IssacBytes/Grokking/releases/download/Readings/grokking-card.pdf#page=2).
+
+Compare paired delay changes with the baseline delay range, `max(D at alpha=1) - min(D at alpha=1)`, when all three baseline delays are observed. This range describes seed spread. Plot norm trajectories alongside threshold results; equal shifts in `T_test` and `T_train` leave delay unchanged.
+
+Across three valid pairs, a consistent reduction at alpha=0.5 and increase at alpha=2 or 4 beyond the baseline spread would support an initial-norm effect. Similar delays accompanied by converging norm trajectories would support the hypothesis that early learning and decay erase much of the scale effect, while also remaining compatible with Prince's account under strong decay. With only one valid pair, a small change describes that pair only; the other runs' unreached thresholds remain separate outcomes, and the condition is not summarized as having no effect. A longer delay alone would not uniquely establish Nanda's cleanup mechanism, since both explanations can predict it.
