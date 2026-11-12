@@ -1,0 +1,9 @@
+{
+  "name": "extension_init_scale",
+  "steps": 40000,
+  "eval_every": 100,
+  "device": "cuda",
+  "seeds": [0, 1, 2],
+  "fractions": [0.3],
+  "init_scales": [0.25, 0.5, 1.0, 2.0, 4.0]
+}

@@ -1,0 +1,2 @@
+run,seed,fraction,init_scale,last_step,requested_steps,budget_reached,train_step,test_step,delay,final_train_accuracy,final_val_accuracy,final_test_accuracy
+fraction_0.30\seed_0,0,0.3,1.0,40000,40000,True,200,9400,9200,1.0,1.0,1.0

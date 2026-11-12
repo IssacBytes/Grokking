@@ -1,0 +1,9 @@
+{
+  "name": "milestone2",
+  "steps": 40000,
+  "eval_every": 100,
+  "device": "cuda",
+  "seeds": [0],
+  "fractions": [0.3],
+  "init_scales": [1.0]
+}
