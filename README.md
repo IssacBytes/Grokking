@@ -56,6 +56,8 @@ uv run python -m grokking.train --seed 1 --fraction 0.3 --init-scale 2 --steps 4
 输出目录由 fraction、seed 和 init-scale 决定，也可用 `--output-dir` 指定。
 所有 seeds 使用固定数据划分；alpha=1 与 baseline 共用目录。
 恢复时保持同一配置并加 `--resume`。当前只保留最新 checkpoint；历史 checkpoint 保存策略尚未实现。
+`--resume` 可延长 `--steps`，并同步更新保存的预算；目标步数不能小于 checkpoint 已完成的步数。
+恢复会按 checkpoint 原子替换日志，去除超前或未写完的记录；延长预算时，旧终点不在固定评估间隔上的记录也会移除。
 原始 config 中的 `output_dir` 是运行时的历史路径，不因仓库整理而改写。
 
 汇总结果：

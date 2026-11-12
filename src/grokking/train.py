@@ -86,6 +86,37 @@ def _record(path, row):
         writer.writerow(row)
 
 
+def _reconcile_metrics(path, checkpoint_step, eval_every, steps):
+    """Keep only committed evaluations on the resumed run's logging schedule."""
+    expected = list(range(0, checkpoint_step + 1, eval_every))
+    if checkpoint_step == steps and expected[-1] != steps:
+        expected.append(steps)
+    rows = []
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.DictReader(stream)
+        fieldnames = reader.fieldnames
+        for step in expected:
+            row = next(reader, None)
+            if (row is None or row.get("step") != str(step)
+                    or None in row or any(value is None for value in row.values())):
+                raise ValueError("metrics do not contain the committed evaluation prefix")
+            rows.append(row)
+        # Ignore the uncommitted tail, including partially written CSV records.
+        # An old off-schedule final evaluation is also omitted when extending.
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+    temporary.replace(path)
+
+
+def _write_config(path, metadata):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
 def run(config: TrainConfig, splits=None) -> Path:
     if config.steps < 0 or config.eval_every < 1:
         raise ValueError("steps must be nonnegative and eval_every must be positive")
@@ -121,6 +152,8 @@ def run(config: TrainConfig, splits=None) -> Path:
             if saved_value != getattr(config, key):
                 raise ValueError(f"resume cannot change {key}: {saved_value} -> {getattr(config, key)}")
         checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        if config.steps < checkpoint["step"]:
+            raise ValueError("steps cannot be less than checkpoint step")
         model.load_state_dict(checkpoint["model"])
         optimizer.load_state_dict(checkpoint["optimizer"])
         scheduler.load_state_dict(checkpoint["scheduler"])
@@ -128,6 +161,9 @@ def run(config: TrainConfig, splits=None) -> Path:
         if checkpoint["cuda_rng"] is not None and torch.cuda.is_available():
             torch.cuda.set_rng_state_all([state.cpu() for state in checkpoint["cuda_rng"]])
         random.setstate(checkpoint["python_rng"])
+        _reconcile_metrics(metrics_path, checkpoint["step"], config.eval_every, config.steps)
+        saved_config["steps"] = config.steps
+        _write_config(output_dir / "config.json", saved_config)
         start = checkpoint["step"] + 1
     else:
         if metrics_path.exists() or checkpoint_path.exists():
@@ -136,7 +172,7 @@ def run(config: TrainConfig, splits=None) -> Path:
         metadata["output_dir"] = str(output_dir)
         metadata.update({"torch_version": torch.__version__, "cuda_version": torch.version.cuda,
                          "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None})
-        (output_dir / "config.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+        _write_config(output_dir / "config.json", metadata)
         _record(metrics_path, {"step": 0, **evaluate(model, splits)})
         _save_checkpoint(checkpoint_path, 0, model, optimizer, scheduler)
         start = 1
