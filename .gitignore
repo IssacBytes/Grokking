@@ -1,1 +1,17 @@
 /doc/
+
+# Python environments, caches, and build products
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Local dependency checks
+.test-deps/
+
+# Interrupted checkpoint writes; keep the completed experiment artifacts
+results/**/*.tmp
