@@ -43,7 +43,7 @@ uv run python -m grokking.experiments --config configs/extension_init_scale.json
 
 复现 12 runs，尺度实验 15 runs，共享 3 个 baseline，总计 24 个唯一运行。
 已有 `results/replication/fraction_0.30/seed_0/` 为完成的首次运行，会自动跳过。
-完成判定检查配置、完整日志和 checkpoint 文件存在性，不会重新加载模型验证结果。
+规划器读取 checkpoint 的实际步数，并核对截至该步的评估日志。checkpoint 到达目标步数且日志完整时才跳过；超前或未写完的尾行由续跑入口清理。
 未完成运行需显式加 `--resume`，配置冲突不会覆盖。
 
 单独训练：

@@ -11,6 +11,7 @@ import torch
 from torch.nn import functional as F
 
 from grokking.data.grokking_data import make_split
+from grokking.analysis.metrics import committed_rows
 from grokking.model import GrokkingTransformer
 from grokking.paths import run_directory
 
@@ -88,19 +89,10 @@ def _record(path, row):
 
 def _reconcile_metrics(path, checkpoint_step, eval_every, steps):
     """Keep only committed evaluations on the resumed run's logging schedule."""
-    expected = list(range(0, checkpoint_step + 1, eval_every))
-    if checkpoint_step == steps and expected[-1] != steps:
-        expected.append(steps)
-    rows = []
     with path.open(newline="", encoding="utf-8") as stream:
         reader = csv.DictReader(stream)
         fieldnames = reader.fieldnames
-        for step in expected:
-            row = next(reader, None)
-            if (row is None or row.get("step") != str(step)
-                    or None in row or any(value is None for value in row.values())):
-                raise ValueError("metrics do not contain the committed evaluation prefix")
-            rows.append(row)
+        rows = list(committed_rows(reader, checkpoint_step, eval_every, steps))
         # Ignore the uncommitted tail, including partially written CSV records.
         # An old off-schedule final evaluation is also omitted when extending.
     temporary = path.with_suffix(".tmp")

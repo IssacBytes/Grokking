@@ -5,9 +5,14 @@ import csv
 import itertools
 import json
 import math
+import pickle
 from pathlib import Path
 import subprocess
 import sys
+
+import torch
+
+from grokking.analysis.metrics import committed_rows
 
 from grokking.paths import ROOT, run_directory
 
@@ -52,18 +57,17 @@ def job_status(job: dict) -> str:
         for key in ("seed", "fraction", "init_scale", "steps", "eval_every"):
             if saved.get(key, 1.0 if key == "init_scale" else None) != job[key]:
                 return "conflict"
-        with (directory / "metrics.csv").open(newline="", encoding="utf-8") as stream:
-            rows = list(csv.DictReader(stream))
-        steps = [int(row["step"]) for row in rows]
-        expected = list(range(0, job["steps"] + 1, job["eval_every"]))
-        if expected[-1] != job["steps"]:
-            expected.append(job["steps"])
-        if not (directory / "checkpoint.pt").is_file():
+        step = torch.load(directory / "checkpoint.pt", map_location="cpu", weights_only=True)["step"]
+        if type(step) is not int or not 0 <= step <= job["steps"]:
             return "conflict"
-        if steps == expected and all(math.isfinite(float(v)) for r in rows for v in r.values()):
-            return "complete"
-        return "incomplete" if steps and steps == expected[:len(steps)] else "conflict"
-    except (OSError, ValueError, KeyError):
+        with (directory / "metrics.csv").open(newline="", encoding="utf-8") as stream:
+            reader = csv.DictReader(stream)
+            list(committed_rows(reader, step, job["eval_every"], job["steps"]))
+            if step < job["steps"] or stream.read(1):
+                return "incomplete"
+        return "complete"
+    except (OSError, ValueError, KeyError, TypeError, EOFError, RuntimeError,
+            IndexError, csv.Error, pickle.UnpicklingError):
         return "conflict"
 
 

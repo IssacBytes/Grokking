@@ -1,5 +1,20 @@
 """Threshold statistics independent of plotting and PyTorch."""
 
+import math
+
+
+def committed_rows(reader, checkpoint_step, eval_every, steps):
+    """Read the scheduled evaluations covered by the checkpoint, leaving any tail unread."""
+    expected = list(range(0, checkpoint_step + 1, eval_every))
+    if checkpoint_step == steps and steps % eval_every:
+        expected.append(steps)
+    for step in expected:
+        row = next(reader, None)
+        if (row is None or row.get("step") != str(step) or None in row
+                or not all(value is not None and math.isfinite(float(value)) for value in row.values())):
+            raise ValueError(f"metrics missing or invalid at committed step {step}")
+        yield row
+
 
 def summarize(rows, suffix="") -> dict[str, int | None]:
     train_step = next((int(row["step"]) for row in rows
