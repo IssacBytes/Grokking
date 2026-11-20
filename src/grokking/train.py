@@ -4,6 +4,7 @@ import argparse
 import csv
 import json
 import random
+import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -75,7 +76,15 @@ def _save_checkpoint(path, step, model, optimizer, scheduler):
     }
     temporary = path.with_suffix(".tmp")
     torch.save(state, temporary)
-    temporary.replace(path)
+    # Windows readers can briefly hold the previous checkpoint open.
+    for attempt in range(8):
+        try:
+            temporary.replace(path)
+            break
+        except PermissionError as error:
+            if getattr(error, "winerror", None) not in (5, 32, 33) or attempt == 7:
+                raise
+            time.sleep(0.05 * 2 ** attempt)
 
 
 def _record(path, row):

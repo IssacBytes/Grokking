@@ -40,6 +40,13 @@ def main():
     parser.add_argument("--output", type=Path, default=REPORTS / "replication/summary.csv")
     args = parser.parse_args()
     rows = summarize_runs(args.results_dir)
+    if args.results_dir.resolve().name == "extension_init_scale":
+        replication = args.results_dir.resolve().parent / "replication"
+        for row in summarize_runs(replication):
+            if row["fraction"] == 0.3 and row["init_scale"] == 1:
+                row["run"] = str(Path("..") / "replication" / row["run"])
+                rows.append(row)
+        rows.sort(key=lambda row: (row["init_scale"], row["seed"]))
     if not rows:
         parser.error("no saved runs found")
     args.output.parent.mkdir(parents=True, exist_ok=True)

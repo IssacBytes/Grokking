@@ -1,4 +1,9 @@
+import csv
+import json
+import sys
+
 from grokking.analysis.metrics import summarize
+from grokking.analysis.summarize import main
 
 
 def test_summary_uses_first_evaluated_crossing():
@@ -17,3 +22,23 @@ def test_summary_does_not_replace_missing_crossing_with_budget():
         {"step": 40000, "train_accuracy": 1.0, "test_accuracy": 0.98},
     ]
     assert summarize(rows) == {"train_step": 40000, "test_step": None, "delay": None}
+
+
+def test_extension_summary_includes_only_its_shared_baselines(tmp_path, monkeypatch):
+    extension = tmp_path / "extension_init_scale"
+    for group, fraction, scale in (("replication", 0.25, 1), ("replication", 0.3, 1),
+                                   ("extension_init_scale", 0.3, 2)):
+        directory = tmp_path / group / f"fraction_{fraction}" / "seed_0"
+        directory.mkdir(parents=True)
+        (directory / "config.json").write_text(json.dumps(
+            dict(seed=0, fraction=fraction, init_scale=scale, steps=100)))
+        (directory / "metrics.csv").write_text(
+            "step,train_accuracy,val_accuracy,test_accuracy\n100,1.0,1.0,1.0\n")
+    output = tmp_path / "summary.csv"
+    monkeypatch.setattr(sys, "argv", ["summarize", "--results-dir", str(extension),
+                                      "--output", str(output)])
+    main()
+    with output.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert [(row["fraction"], row["init_scale"]) for row in rows] == [("0.3", "1"), ("0.3", "2")]
+    assert all((extension / row["run"] / "metrics.csv").is_file() for row in rows)
