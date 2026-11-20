@@ -1,0 +1,13 @@
+{
+  "steps": 40000,
+  "seed": 0,
+  "fraction": 0.35,
+  "device": "cuda",
+  "output_dir": "F:\\WorkSpace\\DL\\results\\replication\\fraction_0.35\\seed_0",
+  "eval_every": 100,
+  "resume": false,
+  "init_scale": 1.0,
+  "torch_version": "2.10.0+cu126",
+  "cuda_version": "12.6",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

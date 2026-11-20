@@ -1,0 +1,13 @@
+{
+  "steps": 40000,
+  "seed": 1,
+  "fraction": 0.3,
+  "device": "cuda",
+  "output_dir": "F:\\WorkSpace\\DL\\results\\extension_init_scale\\alpha_2\\fraction_0.30\\seed_1",
+  "eval_every": 100,
+  "resume": false,
+  "init_scale": 2.0,
+  "torch_version": "2.10.0+cu126",
+  "cuda_version": "12.6",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}
