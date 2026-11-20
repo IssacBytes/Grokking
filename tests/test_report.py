@@ -34,6 +34,9 @@ def test_extension_summary_includes_only_its_shared_baselines(tmp_path, monkeypa
             dict(seed=0, fraction=fraction, init_scale=scale, steps=100)))
         (directory / "metrics.csv").write_text(
             "step,train_accuracy,val_accuracy,test_accuracy\n100,1.0,1.0,1.0\n")
+        if fraction == 0.25:
+            with (directory / "metrics.csv").open("a") as stream:
+                stream.write("2")
     output = tmp_path / "summary.csv"
     monkeypatch.setattr(sys, "argv", ["summarize", "--results-dir", str(extension),
                                       "--output", str(output)])
@@ -41,4 +44,6 @@ def test_extension_summary_includes_only_its_shared_baselines(tmp_path, monkeypa
     with output.open(newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [(row["fraction"], row["init_scale"]) for row in rows] == [("0.3", "1"), ("0.3", "2")]
+    assert [row["run"] for row in rows] == [
+        "../replication/fraction_0.3/seed_0", "fraction_0.3/seed_0"]
     assert all((extension / row["run"] / "metrics.csv").is_file() for row in rows)

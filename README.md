@@ -68,6 +68,8 @@ uv run python -m grokking.analysis.summarize --results-dir results/extension_ini
 ```
 
 未达到阈值的字段为空；不要当成零或 40,000。Extension 汇总的 alpha=1 baseline 来自 replication。
+两份汇总 CSV 的 `run` 列均使用 `/`，路径相对于生成该表时的 `--results-dir`。
+例如，扩展表的 `../replication/fraction_0.30/seed_0` 指向共享基线。旧版 Windows 汇总表使用 `\`，在 Linux 或 macOS 上读旧表时，先将其替换为 `/`。
 跨 seed 统计、配对比较、early stopping 和最终分析仍需后续完成。
 
 ## 更新 Milestone 2 图表

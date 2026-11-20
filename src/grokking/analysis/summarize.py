@@ -9,11 +9,14 @@ from grokking.analysis.metrics import summarize
 from grokking.paths import REPORTS, RESULTS
 
 
-def summarize_runs(results_dir: Path) -> list[dict]:
+def summarize_runs(results_dir: Path, *, shared_baselines_only: bool = False) -> list[dict]:
     summaries = []
     for metrics_path in sorted(results_dir.rglob("metrics.csv")):
         run_dir = metrics_path.parent
         config = json.loads((run_dir / "config.json").read_text(encoding="utf-8"))
+        scale = config.get("init_scale", 1.0)
+        if shared_baselines_only and (config["fraction"] != 0.3 or scale != 1):
+            continue
         with metrics_path.open(newline="", encoding="utf-8") as stream:
             rows = list(csv.DictReader(stream))
         if not rows:
@@ -23,8 +26,8 @@ def summarize_runs(results_dir: Path) -> list[dict]:
             raise ValueError(f"duplicate or unordered steps: {metrics_path}")
         final = rows[-1]
         summaries.append({
-            "run": str(run_dir.relative_to(results_dir)), "seed": config["seed"],
-            "fraction": config["fraction"], "init_scale": config.get("init_scale", 1.0),
+            "run": run_dir.relative_to(results_dir).as_posix(), "seed": config["seed"],
+            "fraction": config["fraction"], "init_scale": scale,
             "last_step": steps[-1], "requested_steps": config["steps"],
             "budget_reached": steps[-1] == config["steps"], **summarize(rows),
             "final_train_accuracy": final["train_accuracy"],
@@ -42,10 +45,9 @@ def main():
     rows = summarize_runs(args.results_dir)
     if args.results_dir.resolve().name == "extension_init_scale":
         replication = args.results_dir.resolve().parent / "replication"
-        for row in summarize_runs(replication):
-            if row["fraction"] == 0.3 and row["init_scale"] == 1:
-                row["run"] = str(Path("..") / "replication" / row["run"])
-                rows.append(row)
+        for row in summarize_runs(replication, shared_baselines_only=True):
+            row["run"] = (Path("..") / "replication" / row["run"]).as_posix()
+            rows.append(row)
         rows.sort(key=lambda row: (row["init_scale"], row["seed"]))
     if not rows:
         parser.error("no saved runs found")
