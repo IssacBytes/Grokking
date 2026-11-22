@@ -1,0 +1,13 @@
+alpha,seed,run,alpha_train_step,baseline_train_step,delta_train,alpha_test_step,baseline_test_step,delta_test,alpha_delay,baseline_delay,delta_delay
+0.25,0,alpha_0.25/fraction_0.30/seed_0,,200,,,9400,,,9200,
+0.25,1,alpha_0.25/fraction_0.30/seed_1,5500,200,5300,14400,5900,8500,8900,5700,3200
+0.25,2,alpha_0.25/fraction_0.30/seed_2,30800,200,30600,,8100,,,7900,
+0.5,0,alpha_0.5/fraction_0.30/seed_0,400,200,200,14000,9400,4600,13600,9200,4400
+0.5,1,alpha_0.5/fraction_0.30/seed_1,300,200,100,6700,5900,800,6400,5700,700
+0.5,2,alpha_0.5/fraction_0.30/seed_2,400,200,200,23800,8100,15700,23400,7900,15500
+2.0,0,alpha_2/fraction_0.30/seed_0,400,200,200,3500,9400,-5900,3100,9200,-6100
+2.0,1,alpha_2/fraction_0.30/seed_1,400,200,200,3400,5900,-2500,3000,5700,-2700
+2.0,2,alpha_2/fraction_0.30/seed_2,300,200,100,4500,8100,-3600,4200,7900,-3700
+4.0,0,alpha_4/fraction_0.30/seed_0,900,200,700,7700,9400,-1700,6800,9200,-2400
+4.0,1,alpha_4/fraction_0.30/seed_1,900,200,700,7600,5900,1700,6700,5700,1000
+4.0,2,alpha_4/fraction_0.30/seed_2,900,200,700,7700,8100,-400,6800,7900,-1100

@@ -121,9 +121,17 @@ def fractions_figure(entries):
     save(fig, "02_training_fraction")
 
 
+def extension_counts(entries, scale):
+    """Return (complete delays, paired delays) for one initialization scale."""
+    complete = sum(entries[scale, seed][1]["delay"] is not None for seed in SEEDS)
+    paired = sum(entries[scale, seed][1]["delay"] is not None
+                 and entries[1, seed][1]["delay"] is not None for seed in SEEDS)
+    return complete, paired
+
+
 def extension_figure(entries):
     fig, axes = plt.subplots(2, 2, figsize=(9.6, 7.6))
-    fig.subplots_adjust(left=.105, right=.975, top=.805, bottom=.17, hspace=.56, wspace=.35)
+    fig.subplots_adjust(left=.105, right=.975, top=.805, bottom=.21, hspace=.56, wspace=.35)
     fig.text(.105, .94, "Initialization scale and grokking delay", size=18, weight="bold")
     fig.text(.105, .89, "30% training data   ·   Matched initialization seeds   ·   Baseline scale α = 1", size=10)
     fig.legend(handles=seed_handles(), loc="lower left", bbox_to_anchor=(.097,.829), ncol=3)
@@ -150,8 +158,12 @@ def extension_figure(entries):
     diff.set_ylabel("Paired change (steps)")
     diff.yaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     diff.set_xlim(-.42, len(SCALES) - .58)
+    labels = []
+    for scale in SCALES:
+        complete, paired = extension_counts(entries, scale)
+        labels.append(f"{scale:g}\n({complete}/{paired})")
     for ax in (*axes[0], diff):
-        ax.set_xticks(range(len(SCALES)), [f"{v:g}" for v in SCALES])
+        ax.set_xticks(range(len(SCALES)), labels)
         ax.set_xlabel("Initialization scale α")
     panel(norm, "D", "Weight norm during training")
     for scale, color in zip(SCALES, SCALE_COLORS):
@@ -163,7 +175,7 @@ def extension_figure(entries):
     norm.set_xlabel("Training step")
     norm.set_ylabel("Global weight ℓ₂ norm")
     norm.legend(title="α", ncol=3, loc="upper right", columnspacing=.8, handlelength=1.2, fontsize=8)
-    fig.text(.105, .079, "A–B   Open symbols at 40,000 mark unreached thresholds. C   Bars show medians over available pairs (1/3 at α = 0.25).", size=8.6)
+    fig.text(.105, .079, "A–B   Open symbols at 40,000 mark unreached thresholds. C   Bars show medians over paired seeds; x labels give complete/paired runs.", size=8.6)
     fig.text(.105, .053, "The band spans ± the baseline seed range in delay (3,500 steps). D   Each line follows one seed. Steps above 1,000 use a log scale.", size=8.3)
     save(fig, "03_initialization_scale")
 
