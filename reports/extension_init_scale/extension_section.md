@@ -98,7 +98,7 @@ The complete norm series at every 100-step evaluation is stored in each run's `m
 
 The norm at the threshold crossings is also informative. At the train threshold, the norm is higher for larger alpha: about 53-56 at alpha=0.5, 60 at alpha=1, 72-75 at alpha=2, and 78-79 at alpha=4. At the test threshold, by contrast, the norm is similar across conditions, roughly 35-43. Panel D of Figure 3 and the [per_run.csv](per_run.csv) snapshots show the same pattern. This is descriptive, not causal: the model reaches generalization at a similar norm range even though its initial scale and its memorization-time norm differ substantially.
 
-The decay-only time scale is also relevant. With lr `1e-3` and weight decay `1`, the multiplicative decay factor is about `0.999` per step, so the excess initial scale decays by a factor of `e` every 1,000 steps. A factor of 2 in the initial norm should fade in about 693 steps, and a factor of 4 in about 1,386 steps. The observed norm trajectories are broadly consistent with that transient, but the delay differences persist well after the initial scale has been erased.
+With a learning rate of `1e-3` and weight decay of `1`, decay alone multiplies each weight by `0.999` per step after warm-up. At that rate, a run starting at twice the baseline’s initial norm would reach the baseline’s step-0 norm after about 693 steps. A run starting at four times that norm would take about 1,386 steps. In the training runs, Figure 3D shows that the norm trajectories draw closer over time, while the paired grokking delays still differ.
 
 ## A.4 Interpretation
 
